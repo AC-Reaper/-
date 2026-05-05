@@ -1,46 +1,69 @@
 # Skills
 
-> 本文件夹存储量化项目中使用的技能文件（Skills）。
-> Skills 是 AI 执行特定任务的"操作手册"，可以被所有协作 AI 使用。
+> Skills 是 AI 执行特定任务的"操作手册"，被所有协作 AI 共享使用。
+> 来源：[alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills)
 
 ---
 
-## 什么是 Skill？
+## 已安装 Skills
 
-Skill 是一个包含 `SKILL.md` 的文件夹（或 zip 包），其中定义了完成某类任务的详细步骤和最佳实践。例如：
-- 创建专业 PowerPoint 演示文稿
-- 生成特定格式的回测报告
-- 数据清洗的标准流程
-- 因子回测的标准化步骤
+### 1. financial-analyst（财务分析师）
+财务比率分析、DCF 估值、预算方差分析、滚动预测。
+
+```bash
+python skills/financial-analyst/scripts/ratio_calculator.py --help      # 比率计算
+python skills/financial-analyst/scripts/dcf_valuation.py --help         # DCF估值
+python skills/financial-analyst/scripts/budget_variance_analyzer.py --help  # 方差分析
+python skills/financial-analyst/scripts/forecast_builder.py --help      # 预测构建
+```
+
+**量化场景**：分析持仓公司的财务健康度，筛选基本面因子（ROE、利润率、杠杆率等）。
+
+### 2. statistical-analyst（统计分析）
+假设检验、A/B 测试、效应量、样本量计算。
+
+```bash
+python skills/statistical-analyst/scripts/hypothesis_tester.py --help           # 假设检验
+python skills/statistical-analyst/scripts/confidence_interval.py --help         # 置信区间
+python skills/statistical-analyst/scripts/sample_size_calculator.py --help      # 样本量
+```
+
+**量化场景**：因子 IC 显著性检验、策略收益是否显著优于基准、回测样本量规划。
+
+### 3. data-quality-auditor（数据质量审计）
+数据画像、缺失值分析、异常值检测。
+
+```bash
+python skills/data-quality-auditor/scripts/data_profiler.py --help              # 数据画像
+python skills/data-quality-auditor/scripts/missing_value_analyzer.py --help     # 缺失值
+python skills/data-quality-auditor/scripts/outlier_detector.py --help           # 异常值
+```
+
+**量化场景**：金融数据清洗——检测停牌缺失、前复权异常、极端波动率等。
+
+---
 
 ## 目录结构
 
 ```
 skills/
-├── README.md           # 本文件
-├── backtest-report/    # 回测报告生成 skill（示例）
-│   └── SKILL.md
-├── factor-analysis/    # 因子分析 skill（示例）
-│   └── SKILL.md
-└── ...
+├── README.md
+├── financial-analyst/        # 财务分析
+│   ├── SKILL.md
+│   ├── scripts/              # Python 脚本（stdlib 无外部依赖）
+│   ├── references/           # 参考知识
+│   └── assets/               # 模板和样例数据
+├── statistical-analyst/      # 统计分析
+│   ├── SKILL.md
+│   ├── scripts/
+│   └── references/
+└── data-quality-auditor/     # 数据质量
+    ├── SKILL.md
+    ├── scripts/
+    └── references/
 ```
 
-## 如何添加 Skills
+## 后续计划
 
-1. **官方 Skills**：Claude 官方提供的基础 skills（pptx, docx, xlsx, pdf 等）
-2. **社区 Skills**：从社区收集的量化相关 skills
-3. **自定义 Skills**：在项目过程中根据需求自行开发
-
-## 当前状态 (2026-05-06)
-
-- [ ] 确认 Cowork 模式下可用的官方 Skills
-- [ ] 收集量化相关的社区/自定义 Skills
-- [ ] 为第一个项目开发必要的 Skills
-
----
-
-## 开发 Skill 的注意事项
-
-- 每个 skill 必须是自包含的（不依赖当前会话上下文）
-- 描述应该精确到另一个 AI 能直接理解并执行
-- 包含常见边界情况的处理方式
+- [ ] 自建量化专用 skill（因子回测报告生成等）
+- [ ] 按项目需要扩充其他 skills
