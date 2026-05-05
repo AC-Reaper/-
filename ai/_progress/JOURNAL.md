@@ -40,6 +40,23 @@
 
 ---
 
+## 2026-05-06 | 基础设施完善 & 待办推进
+
+**参与者**：用户 + Claude (Cowork)
+
+**主要产出**：
+- Python 虚拟环境创建（`.venv/`），Python 3.12.7
+- 持久记忆文件写入（user_background.md, project_quant.md）
+- 确认 pip install 需从宿主机执行（VM 代理阻止 PyPI）
+- 确认 Git 远程仓库仍需用户决定平台后手动配置
+
+**待办（需用户操作）**：
+- 选择 Git 托管平台并 push
+- 从宿主机执行 `pip install -r requirements.txt`
+- 下载 skills 和书籍
+
+---
+
 ## 2026-05-06 | Git 环境 & 开发环境决策
 
 **参与者**：用户 + Claude (Cowork)
