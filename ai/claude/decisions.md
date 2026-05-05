@@ -55,4 +55,25 @@
 
 ---
 
+---
+
+## 2026-05-06 | Git 环境与远程仓库
+
+### 决策 8：Git 工作流 — VM 内 commit，宿主机 push
+
+**理由**：Cowork VM 网络仅允许 api.deepseek.com，无法访问 GitHub/Gitee/GitLab。已知 Cowork 的 git proxy 有 403 和静默失败 bug。因此 AI 在 VM 内完成本地 git 操作，用户从 macOS 终端执行 push。Git 托管平台待用户决定。
+
+### 决策 9：开发环境 — 单一共享虚拟环境
+
+**理由**：
+- 量化项目共用核心库（pandas, numpy, scipy, matplotlib），无版本冲突风险
+- 减少重复配置开销，符合学习阶段"先跑通再优化"的原则
+- 如果后期某个项目需要特殊依赖（如 tensorflow vs pytorch），再拆分
+
+### 决策 10：Skills 与书籍获取 — 用户手动下载
+
+**理由**：GitHub 等外部域名被 Cowork 网络策略阻止。AI 提供资源索引和获取途径，用户从宿主机下载后放入对应文件夹。
+
+---
+
 *后续关键决策请按相同格式追加*

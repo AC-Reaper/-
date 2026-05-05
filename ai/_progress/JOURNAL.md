@@ -40,4 +40,24 @@
 
 ---
 
+## 2026-05-06 | Git 环境 & 开发环境决策
+
+**参与者**：用户 + Claude (Cowork)
+
+**主要产出**：
+- Git 仓库初始化（2 commits），分支 main
+- 制定 commit message 规范（写入 RULES.md）
+- 调研 Cowork git push 限制：VM 网络隔离，决定「VM 内 commit + 宿主机 push」工作流
+- 创建《Git环境设置指南》写入知识星球
+- 开发环境决策：单一共享 venv，根目录 requirements.txt
+- Skills/书籍获取方案：AI 提供索引，用户手动下载
+
+**待办（需用户操作）**：
+- 决定 Git 托管平台（GitHub / Gitee / GitLab）并创建远程仓库
+- 从宿主机执行 `git remote add` + `git push`
+- 从 alirezarezvani/claude-skills 手动下载有用 skills 放入 skills/
+- 手动下载推荐书籍放入 知识星球/
+
+---
+
 *日志格式：日期 | 主题 | 参与者 | 产出 | 待办*
