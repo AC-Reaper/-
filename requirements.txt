@@ -1,0 +1,38 @@
+# 量化项目共享依赖
+# 安装：pip install -r requirements.txt --break-system-packages
+# 或：python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+
+# 核心数据处理
+pandas>=2.0
+numpy>=1.24
+scipy>=1.10
+
+# 金融数据
+yfinance>=0.2.30
+akshare>=1.12
+
+# 技术分析
+ta>=0.11.0
+
+# 统计分析
+statsmodels>=0.14
+
+# 机器学习
+scikit-learn>=1.3
+xgboost>=2.0
+
+# 可视化
+matplotlib>=3.7
+plotly>=5.15
+mplfinance>=0.12.10a0
+
+# 回测框架（按需安装）
+# backtrader
+# backtesting
+# pyqlib
+
+# 开发工具
+# jupyter
+# jupyterlab
+# black
+# ruff

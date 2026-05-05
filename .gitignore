@@ -1,0 +1,41 @@
+# macOS
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Project data (large files)
+data/
+*.csv
+*.h5
+*.parquet
+*.feather
+
+# Outputs
+outputs/
+*.png
+*.jpg
+*.pdf
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets & config
+.env
+config/local.py
+*.key
+*.pem
+
+# OS
+Thumbs.db
