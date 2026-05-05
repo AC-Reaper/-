@@ -100,9 +100,6 @@ project-name/
 
 ---
 
-## Git 规范（未来启用时）
+## Git 规范
 
-- Commit message: 英文，动词开头，现在时（如 "Add momentum factor"）
-- 每个 commit 做一件事
-- data/ 和 outputs/ 加入 .gitignore
-- 大文件使用 Git LFS
+详见 `ai/_common/RULES.md` 中的 Git 规范章节。
