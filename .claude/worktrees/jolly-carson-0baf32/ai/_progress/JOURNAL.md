@@ -1,0 +1,63 @@
+# 会话日志 (Journal)
+
+> 按时间倒序记录每次重要会话的摘要，让任何 AI 都能快速了解项目进展。
+
+---
+
+## 2026-05-06 | 项目框架搭建
+
+**参与者**：用户 + Claude (Cowork)
+
+**主要产出**：
+- 确定了量化项目整体架构
+- 创建了 `ai/_common/` 下的协作规则（RULES.md, STYLE.md, PREFERENCES.md）
+- 创建了 `ai/_progress/` 下的路线图（ROADMAP.md）和本日志
+- 创建了 `ai/claude/` 下的决策记录
+- 明确了项目命名方式：语义化命名
+- 明确了第一个项目方向：经典量化入门（因子回测基础）
+- 明确了多 AI 协作架构：每个 AI 独立留痕
+
+**待办**：
+- 知识星球初始内容收集
+- Skills 体系确认与搭建
+- 第一个项目启动
+
+---
+
+## 2026-05-06 | Skills 调研 & 知识星球初始填充
+
+**参与者**：用户 + Claude (Cowork)
+
+**主要产出**：
+- 调研确认：第三方 API Cowork 模式仅 4 个核心 skills 可用
+- 决策：文档 skills 走 Python 库路线，重点自建量化专用 skills
+- 知识星球首批 3 份内容：《量化学习路线与书单》《因子投资基础概念》《Python量化工具链》
+- 更新了 claude/decisions.md
+
+**待办**：
+- 知识星球中「回测与实践」分类待填充
+- 第一个量化项目确定并启动
+
+---
+
+## 2026-05-06 | Git 环境 & 开发环境决策
+
+**参与者**：用户 + Claude (Cowork)
+
+**主要产出**：
+- Git 仓库初始化（2 commits），分支 main
+- 制定 commit message 规范（写入 RULES.md）
+- 调研 Cowork git push 限制：VM 网络隔离，决定「VM 内 commit + 宿主机 push」工作流
+- 创建《Git环境设置指南》写入知识星球
+- 开发环境决策：单一共享 venv，根目录 requirements.txt
+- Skills/书籍获取方案：AI 提供索引，用户手动下载
+
+**待办（需用户操作）**：
+- 决定 Git 托管平台（GitHub / Gitee / GitLab）并创建远程仓库
+- 从宿主机执行 `git remote add` + `git push`
+- 从 alirezarezvani/claude-skills 手动下载有用 skills 放入 skills/
+- 手动下载推荐书籍放入 知识星球/
+
+---
+
+*日志格式：日期 | 主题 | 参与者 | 产出 | 待办*

@@ -1,0 +1,24 @@
+{
+  "sandbox": {
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": true,
+    "excludedCommands": ["git", "ssh", "curl", "wget", "pip", "pip3", "python -m pip"],
+    "network": {
+      "allowedDomains": [
+        "api.deepseek.com",
+        "github.com",
+        "*.github.com",
+        "githubusercontent.com",
+        "*.githubusercontent.com",
+        "pypi.org",
+        "*.pypi.org",
+        "pythonhosted.org",
+        "*.pythonhosted.org",
+        "gitee.com",
+        "*.gitee.com",
+        "gitlab.com",
+        "*.gitlab.com"
+      ]
+    }
+  }
+}

@@ -76,4 +76,24 @@
 
 ---
 
+---
+
+## 2026-05-06 | 三角色协作模型确立
+
+### 决策 11：引入 Claude Code CLI 作为执行层
+
+**背景**：Cowork 存在网络限制（仅 api.deepseek.com），无法访问 GitHub、无法 git push、无法爬取网页。Claude Code CLI 没有这些限制。
+
+**决策**：重塑为三角色模型：
+- **用户 + Cowork** → 战略层（讨论、设计、决策）
+- **CC (Claude Code CLI)** → 执行层（编码、数据、网络、git push）
+- **交接媒介** → `ai/_progress/TASK.md`
+
+**影响**：
+- Cowork 不再直接执行复杂任务，专注方案设计
+- CC 的 `ai/cc/` 文件夹用于记录其执行决策
+- 所有需要网络访问的任务交给 CC
+
+---
+
 *后续关键决策请按相同格式追加*

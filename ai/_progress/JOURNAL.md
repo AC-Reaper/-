@@ -77,4 +77,27 @@
 
 ---
 
+---
+
+## 2026-05-06 | 三角色协作模型确立
+
+**参与者**：用户 + Cowork Claude
+
+**主要产出**：
+- 确立三角色模型：用户(决策) + Cowork(战略) + CC/Claude Code CLI(执行)
+- 创建 `ai/cc/` 工作痕迹文件夹
+- 创建 `ai/_progress/TASK.md` 任务交接模板
+- 更新 RULES.md（新增三角色章节）
+- 更新 PREFERENCES.md、claude/decisions.md（决策11）
+
+**当前状态**：
+- skills 已装 3 个（financial-analyst, statistical-analyst, data-quality-auditor）
+- .venv 已创建，pip install 需宿主机执行（VM 代理阻止 PyPI）
+- Git 3 commits，远程仓库待用户配置
+
+**待办**：
+- 用户向 CC 下达第一个任务（如 pip install、git remote add + push）
+
+---
+
 *日志格式：日期 | 主题 | 参与者 | 产出 | 待办*
