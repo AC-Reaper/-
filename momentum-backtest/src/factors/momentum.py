@@ -124,20 +124,19 @@ def winsorize_and_standardize(factor_df: pd.DataFrame) -> pd.DataFrame:
     result = factor_df.copy()
 
     def _process_month(group: pd.DataFrame) -> pd.DataFrame:
+        # pandas groupby().apply() 会消费分组键列，需手动恢复
+        group_date = group.name  # 当前分组的日期
         raw = group["momentum_raw"].values
-        # Winsorize
         group["momentum_winsorized"] = mstats.winsorize(
             raw, limits=(WINSORIZE_LOWER, 1 - WINSORIZE_UPPER)
         )
-        # Z-score 标准化
         mean = group["momentum_winsorized"].mean()
         std = group["momentum_winsorized"].std()
         if std > 0:
-            group["momentum_normalized"] = (
-                group["momentum_winsorized"] - mean
-            ) / std
+            group["momentum_normalized"] = (group["momentum_winsorized"] - mean) / std
         else:
             group["momentum_normalized"] = 0.0
+        group["date"] = group_date
         return group
 
     result = result.groupby("date", group_keys=False).apply(_process_month)

@@ -72,22 +72,34 @@ def fetch_one_stock(code: str, start_date: str, end_date: str) -> pd.DataFrame:
             )
             if df.empty:
                 return pd.DataFrame()
+            if not isinstance(df, pd.DataFrame):
+                continue  # retry
+
+            # Rename columns if needed (API may return 日期/收盘价 etc.)
+            col_map = {
+                "日期": "date", "date": "date",
+                "开盘": "open", "open": "open",
+                "最高": "high", "high": "high",
+                "最低": "low", "low": "low",
+                "收盘": "close", "close": "close",
+                "成交量": "volume", "volume": "volume",
+            }
+            df = df.rename(columns={k: v for k, v in col_map.items() if k in df.columns})
+
+            # Must have at least date and close
+            if "date" not in df.columns or "close" not in df.columns:
+                continue  # retry
 
             df["code"] = code
             df["date"] = pd.to_datetime(df["date"])
-            cols = [
-                c
-                for c in ["code", "date", "open", "high", "low", "close", "volume"]
-                if c in df.columns
-            ]
-            return df[cols]
+            keep_cols = [c for c in ["code", "date", "open", "high", "low", "close", "volume"] if c in df.columns]
+            return df[keep_cols]
 
-        except Exception as e:
-            if attempt < MAX_RETRIES - 1:
-                time.sleep(1.0)
-            else:
-                print(f"  [WARN] Failed to fetch {code} after {MAX_RETRIES} attempts: {e}")
+        except Exception:
+            if attempt >= MAX_RETRIES - 1:
+                print("FAILED")
                 return pd.DataFrame()
+            time.sleep(1.0)
 
 
 def fetch_all_hs300_data() -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -96,7 +108,7 @@ def fetch_all_hs300_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     Returns:
         (combined_daily_data, constituents)
     """
-    constituents = get_hs300_constituents()
+    constituents = get_hs300_constituents().drop_duplicates(subset=["code"])
     print(f"HS300 constituents: {len(constituents)} stocks")
 
     end_date = pd.Timestamp.now().strftime("%Y%m%d")
@@ -124,6 +136,8 @@ def fetch_all_hs300_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     if failed:
         print(f"\nFailed to fetch {len(failed)} stocks: {failed}")
 
+    if not all_data:
+        raise RuntimeError("No data fetched for any stock. Check network connection.")
     combined = pd.concat(all_data, ignore_index=True)
     return combined, constituents
 
@@ -133,7 +147,6 @@ def clean_data(daily: pd.DataFrame) -> pd.DataFrame:
 
     1. 停牌处理：前向填充收盘价（最多5天，超过则认为是长期停牌并保留为NaN）
     2. 成交量缺失填0
-    3. 从数据中推断每只股票的 earliest_date 作为近似上市日期
 
     Args:
         daily: 合并后的日线数据
@@ -141,17 +154,30 @@ def clean_data(daily: pd.DataFrame) -> pd.DataFrame:
     Returns:
         清洗后的日线数据
     """
+    if daily.empty or "code" not in daily.columns or "date" not in daily.columns:
+        print("  [WARN] Empty or malformed data, skipping cleaning")
+        return daily
+
     daily = daily.sort_values(["code", "date"]).reset_index(drop=True)
 
     def fill_suspension(group: pd.DataFrame) -> pd.DataFrame:
-        """单只股票的停牌填充。"""
+        """单只股票的停牌填充。
+
+        Note: pandas groupby().apply() 不会将分组键列传给函数，
+        需要用 group.name 获取当前分组的股票代码。
+        """
+        stock_code = group.name  # groupby key value (the stock code)
         group = group.set_index("date")
-        group["close"] = group["close"].ffill(limit=5)
-        group["volume"] = group["volume"].fillna(0)
+        if "close" in group.columns:
+            group["close"] = group["close"].ffill(limit=5)
+        if "volume" in group.columns:
+            group["volume"] = group["volume"].fillna(0)
         for col in ["open", "high", "low"]:
-            if col in group.columns:
+            if col in group.columns and "close" in group.columns:
                 group[col] = group[col].fillna(group["close"])
-        return group.reset_index()
+        group = group.reset_index()
+        group["code"] = stock_code
+        return group
 
     daily = daily.groupby("code", group_keys=False).apply(fill_suspension)
     daily = daily.dropna(subset=["close"])
