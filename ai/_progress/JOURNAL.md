@@ -4,6 +4,31 @@
 
 ---
 
+## 2026-05-07 | 首个项目 momentum-backtest 执行完成
+
+**参与者**：CC (Claude Code CLI)
+
+**主要产出**：
+- 完成 momentum-backtest 项目全部 5 个模块及一键运行脚本
+- 数据获取：280 只 HS300 成分股，201,731 行日线数据（Sina 源，因 East Money API 受限）
+- 动量因子：T-6至T-1 累计收益，winsorize + 标准化
+- 分层回测：5 分组等权月度调仓，18 次调仓
+- 绩效评估：年化收益/波动率/Sharpe/最大回撤 + 2 张图表
+
+**回测结果**：
+- 多空组合年化收益 -3.98%，Sharpe -0.37，月均 -0.24%
+- A 股呈现反转效应（Q1 年化 22.31% > Q5 年化 19.00%），与美国动量效应相反
+
+**技术问题与解决**：
+- East Money API 被 VM 网络阻止 → 改用 Sina 源 (stock_zh_a_daily)
+- pandas groupby().apply() 消费分组键列 → 用 group.name 手动恢复
+- .gitignore data/ 模式误拦 src/data/ → 项目级 .gitignore negate
+- pyarrow 需手动安装 → pip install pyarrow
+
+**Git**: 6 commits (5 feat + 1 fix + 1 docs)
+
+---
+
 ## 2026-05-06 | 项目框架搭建
 
 **参与者**：用户 + Claude (Cowork)
