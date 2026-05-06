@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//opt/anaconda3/bin/**)",
+      "Bash(.venv/bin/python --version)",
+      "Bash(.venv/bin/pip list *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(../.venv/bin/python -c ' *)",
+      "Bash(git check-ignore *)",
+      "Bash(echo \"exit=$?\")",
+      "Bash(../.venv/bin/python run_all.py)",
+      "Bash(.venv/bin/python *)",
+      "Bash(../.venv/bin/python -m src.data.fetch_data)",
+      "Bash(.venv/bin/pip install *)",
+      "Bash(../.venv/bin/python -m src.factors.momentum)",
+      "Bash(../.venv/bin/python -m src.backtest.backtest_engine)",
+      "Bash(../.venv/bin/python -m src.evaluation.metrics)"
+    ]
+  }
+}
