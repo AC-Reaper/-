@@ -1,2 +1,0 @@
-# Re-include src/data/ which is caught by root .gitignore's "data/" pattern
-!src/data/

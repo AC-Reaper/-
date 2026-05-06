@@ -15,8 +15,9 @@ env/
 *.swp
 *.swo
 
-# Project data (large files)
+# Project data (large files) — only at project roots, allow src/data/ source code
 data/
+!src/data/
 *.csv
 *.h5
 *.parquet
