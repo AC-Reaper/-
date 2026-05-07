@@ -4,7 +4,7 @@
 
 ---
 
-## 任务状态：done ✅
+## 任务状态：pending
 
 `pending` → `in_progress` (CC 开始) → `done` (CC 完成) | `blocked`
 
@@ -12,93 +12,60 @@
 
 ## 任务标题
 
-扩充 skills 体系 — 安装 10 类社区 skill
+修复 notebook 编码问题和绘图色彩规范
 
 ---
 
 ## 背景
 
-当前 `skills/` 只有 3 个量化专用 skill（financial-analyst, statistical-analyst, data-quality-auditor）。现在补上 10 类通用 skill，覆盖浏览器操作、文档、测试、git、调研等日常高频场景。
+审查发现两个问题：
+
+1. **`.ipynb` 文件中有字面量 `\n`**：cell 内容被写成 `"import sys\\nfrom pathlib..."` 而非真正的换行符。原因是 JSON 序列化时对 source 字段做了字符串逃逸，而没有写成 `["line1", "line2"]` 的数组格式。这导致 notebook 在 VS Code 中显示为一行长字符串而非多行代码。
+
+2. **绘图色彩对比度不足**：多处使用 `#fdae61`（橙）和 `#d7191c`（红）做对比曲线，在色弱视角下几乎不可区分。
 
 ---
 
 ## 具体要求
 
-对下面 10 类 skill，逐一查找来源、安装、验证可用。安装方式可能是 `npx skills add` 或直接 clone 到 `skills/` 文件夹。安装完成后更新 `skills/README.md`。
+### 修复 A：notebook 换行问题
 
-### 清单
+- [ ] 检查所有 5 个 `.ipynb` 文件（`01_data_overview` 到 `05_value_factor`）
+- [ ] 将 cell source 从逃逸字符串格式修复为正确格式
+- [ ] 修复方式：用 Python 脚本读入 → 解析 → 将 `\n` 替换为真实换行 → 写回
+- [ ] 或者：用 `nbformat` 库重新生成（`pip install nbformat`，读取→规范化→写回）
+- [ ] 修复后验证：在终端用 `python -c "import json; d=json.load(open('xxx.ipynb')); print(repr(d['cells'][1]['source'][:80]))"` 确认内容含真实换行而非 `\n`
 
-| # | 类别 | 推荐来源 | 说明 |
-|---|------|----------|------|
-| 1 | **agent-browser** | `vercel-labs/agent-browser` | 网页操作（导航/点击/填表/截图） |
-| 2 | **find-skills** | `vercel-labs/skills@find-skills` | 搜索现有 skills，避免重复造轮子 |
-| 3 | **summarize** | `anthropics/skills@summarize` 或 alirezarezvani 仓库中 | 长文档/会议纪要快速提炼 |
-| 4 | **skill-creator** | `anthropics/skills@skill-creator` | 把高频工作流沉淀为可复用 skill |
-| 5 | **tmux** | `steipete/clawdis@tmux` 或类似 | 持久终端会话（长任务防断） |
-| 6 | **testing / playwright** | `anthropics/skills@webapp-testing` 或 `lackeyjb/playwright-skill` | 浏览器自动化测试 |
-| 7 | **docs / readme / api-docs** | alirezarezvani 仓库 `docs-writer` 类，或 `superclaude` | 自动生成/整理项目文档 |
-| 8 | **refactor / review** | alirezarezvani 仓库 `code-reviewer` 类，或 `superclaude review` | 代码重构、评审、最佳实践 |
-| 9 | **git / changelog / release** | `superclaude commit/changelog` 或 awesome-claude-code 的 `/release` 命令 | PR/提交说明/版本日志自动处理 |
-| 10 | **research / web-search** | alirezarezvani 仓库 `web-researcher` 类 | 调研助手（搜索/提取/整理） |
+### 修复 B：色彩规范
 
-- [x] 对每类 skill，先确认来源仓库存在且活跃
-- [x] 安装到 `skills/` 目录下（仿照已有的 3 个 skill 的组织方式）
-- [x] 每个 skill 装完后运行 `--help` 验证可执行
-- [x] 更新 `skills/README.md`：在「已安装 Skills」部分追加新条目
+- [ ] 在所有 `.py` 脚本和 `.ipynb` 的绘图中，统一替换为色弱友好配色
+- [ ] **双线对比图**（如 IC 对比）：用 `#0072B2`（蓝） + `#D55E00`（橙红），两者在色弱视角下对比度最大
+- [ ] **多组对比图**（如分层回测 5 组）：用 Wong 调色板
+  ```
+  #0072B2 (蓝)  #E69F00 (橙)  #009E73 (绿)  #CC79A7 (紫红)  #56B4E9 (天蓝)
+  ```
+- [ ] **正负值**：正用 `#009E73`（绿），负用 `#D55E00`（橙红），零线用 `#999999`（灰）
+- [ ] 修改的文件包括：
+  - `src/evaluation/ic_analysis.py`（IC 图、IC 对比）
+  - `src/evaluation/regime_analysis.py`（市场状态图）
+  - `src/factors/param_sweep.py`（参数扫描图）
+  - `src/evaluation/factor_comparison.py`（因子对比图）
+  - 5 个 `.ipynb` 文件
 
----
+### 修复 C：记录规范
 
-## 执行结果 (CC, 2026-05-07)
-
-### 安装完成：10 类 + 3 原有 = 13 个 skill
-
-| # | Skill | 类别 | 来源 |
-|---|-------|------|------|
-| 1 | financial-analyst | 财务分析 | 原有 |
-| 2 | statistical-analyst | 统计分析 | 原有 |
-| 3 | data-quality-auditor | 数据质量 | 原有 |
-| 4 | browser-automation | agent-browser | engineering/skills/ |
-| 5 | changelog-generator | git/changelog | engineering/skills/ |
-| 6 | playwright-pro | testing | engineering-team/ |
-| 7 | code-reviewer | refactor/review | engineering-team/skills/ |
-| 8 | research-summarizer | summarize | product-team/ |
-| 9 | autoresearch-agent | research | engineering/ |
-| 10 | skills-manager | find-skills | .gemini/skills/ |
-| 11 | skill-creator | skill-creator | .gemini/skills/TEMPLATE |
-| 12 | git-worktree-manager | tmux替代 | engineering/skills/ |
-| 13 | docs-writer | docs/readme | .gemini/skills/README |
-
-### Git (本次: 4 commits)
-1. `764e3e1` — Batch 1: browser-automation, changelog, playwright-pro
-2. `c552509` — Batch 2: code-reviewer, research-summarizer, autoresearch-agent
-3. `48c9a49` — Batch 3: skills-manager, skill-creator, git-worktree, docs-writer
-4. `8801bd0` — README update
-
-### 备注
-- 所有 scripts 已通过 `--help` 验证可执行
-- playwright-pro 和 autoresearch-agent 含 TypeScript/Node 组件，未验证（环境限制）
-- tmux skill 在社区仓库中无直接对应，用 git-worktree-manager 替代（并行会话管理）
+- [ ] 将配色规范写入 `ai/_common/STYLE.md`（新增「可视化配色」章节），后续所有 AI 遵守
+- [ ] Commit 时说明修复了哪些文件
 
 ---
 
 ## 约束条件
 
-1. **复用优先**：alirezarezvani/claude-skills 已有 235+ skill，优先从中挑选，缺少的再从其他源补
-2. **不重复**：`find-skills` 装好后用它搜索一下，确认没有更合适的版本
-3. **验证可运行**：每个 skill 的 scripts 目录下至少一个脚本能跑通 `--help`
-4. **量化相关性优先**：如果某个 skill 有多个可用来源，选对量化工作流最有用的那个
-5. **CC 完全自主**：判断哪些能用、哪些需要调整，无需逐项批准
-6. **模块化 commit**：每装好 2-3 个 skill 提交一次
+1. 修复 A 用 `nbformat` 库是最干净的方式，避免手写 JSON 操作
+2. 修复 B 中如果某个图只有一条曲线，可以保留现有配色，只修改多曲线对比图
+3. CC 完全自主，无需逐项批准
+4. 一个 commit 包含修复 A，另一个包含修复 B+C
 
 ---
 
-## 参考资料
-
-- 已安装 skills 列表：`skills/README.md`
-- alirezarezvani/claude-skills：https://github.com/alirezarezvani/claude-skills（235+ skills）
-- awesome-skills 目录：https://awesome-skills.com
-- skills.sh 市场：https://skills.sh
-
----
-
-*Cowork 起草于 2026-05-07 | CC 执行完成于 2026-05-07*
+*Cowork 起草于 2026-05-07 | 状态: 待用户审核*
