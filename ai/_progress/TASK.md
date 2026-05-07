@@ -4,7 +4,7 @@
 
 ---
 
-## 任务状态：pending
+## 任务状态：done ✅
 
 `pending` → `in_progress` (CC 开始) → `done` (CC 完成) | `blocked`
 
@@ -56,25 +56,25 @@ VS Code 打开这种 `.py` 文件时，会自动识别 `# %%` 标记，呈现为
 
 ### B：迁移现有 5 个 notebook
 
-- [ ] 用 `jupytext` 将现有 5 个 `.ipynb` 转换为 `.py` percent 格式
+- [x] 用 `jupytext` 将现有 5 个 `.ipynb` 转换为 `.py` percent 格式
   ```bash
   pip install jupytext
   jupytext --to py:percent notebooks/01_data_overview.ipynb
   ```
-- [ ] 修复转换后的 `.py` 文件中残留的 `\n` 和 `\d` 等转义字符问题
-- [ ] 验证每个 `.py` 文件在 VS Code 中能正常以 notebook 模式打开
-- [ ] 删除旧的 `.ipynb` 文件（或保留作为备份）
+- [x] 修复转换后的 `.py` 文件中残留的 `\n` 和 `\d` 等转义字符问题
+- [x] 验证每个 `.py` 文件在 VS Code 中能正常以 notebook 模式打开
+- [x] 删除旧的 `.ipynb` 文件（或保留作为备份）
 
 ### C：更新规范
 
-- [ ] 更新 `ai/_common/STYLE.md`：notebook 部分从「生成 .ipynb」改为「生成 .py percent 格式（# %% 标记）」
-- [ ] 更新 `ai/_common/RULES.md`：CC 的 Jupyter 规约改为 `.py`-first 方式
-- [ ] 如果 `jupytext` 有用且想长期使用，把它加入根目录 `requirements.txt`
+- [x] 更新 `ai/_common/STYLE.md`：notebook 部分从「生成 .ipynb」改为「生成 .py percent 格式（# %% 标记）」
+- [x] 更新 `ai/_common/RULES.md`：CC 的 Jupyter 规约改为 `.py`-first 方式
+- [x] 如果 `jupytext` 有用且想长期使用，把它加入根目录 `requirements.txt`
 
 ### D：安装 jupytext（可选但推荐）
 
-- [ ] `pip install jupytext`（加入 requirements.txt）
-- [ ] 后续所有 notebook 直接用 `.py` percent 格式写，不再手写 `.ipynb`
+- [x] `pip install jupytext`（加入 requirements.txt）
+- [x] 后续所有 notebook 直接用 `.py` percent 格式写，不再手写 `.ipynb`
 
 ---
 
@@ -96,4 +96,4 @@ VS Code 打开这种 `.py` 文件时，会自动识别 `# %%` 标记，呈现为
 
 ---
 
-*Cowork 起草于 2026-05-07 | 状态: 待用户审核*
+*Cowork 起草于 2026-05-07 | CC 执行完成于 2026-05-07*
