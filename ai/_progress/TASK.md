@@ -4,7 +4,7 @@
 
 ---
 
-## 任务状态：done ✅
+## 任务状态：pending
 
 `pending` → `in_progress` (CC 开始) → `done` (CC 完成) | `blocked`
 
@@ -12,88 +12,79 @@
 
 ## 任务标题
 
-notebook 工作流升级：从手写 `.ipynb` 切换到 `.py`-first（`# %%` 格式）
+美股对照分析：动量 + 价值因子在 S&P 500 上的表现
 
 ---
 
 ## 背景
 
-CLI 直接手写 `.ipynb` JSON 格式持续出问题（`\n` 逃逸字符、`\d` 被误解析为转义序列）。这不是能力问题，是方法问题——JSON 不适合人类手写。
+A 股回测显示动量因子呈反转效应（Rank IC -0.019），价值因子弱正显著（Rank IC +0.034）。但这是 A 股特有的现象，还是动量理论本身已经过时？需要对美股做同样的分析来回答这个问题。
 
-**解决方案**：切换到 `.py`-first 工作流。CC 写普通的 `.py` 文件，用 `# %%` 标记分隔 cell。VS Code 原生支持这种格式——在 Python Interactive Window 中打开后和 `.ipynb` 体验完全一致（cell-by-cell 执行、变量查看、图表内联）。
+科学逻辑：如果美股上动量 IC 为正，说明动量理论仍然成立，A 股反转是市场结构差异导致的（散户主导、涨跌停、卖空限制等）。如果美股也为负，说明理论本身可能在近三年失效了。
 
 ---
 
 ## 具体要求
 
-### A：两种 notebook 格式说明
+### 模块 A：美股数据获取
 
-**旧格式（`.ipynb` JSON）**：CC 手写 JSON → 容易出编码 bug
+在 `momentum-backtest/` 下新增美股数据模块，**复用**而非重写。
 
-**新格式（`.py` with `# %%`，又名 percent script）**：
+- [ ] 创建 `src/data/fetch_us_data.py`
+- [ ] 用 `yfinance` 获取 S&P 500 成分股列表和过去 3 年日线数据
+  - S&P 500 成分：`yfinance` 的 `^GSPC` 或 Wikipedia S&P 500 列表
+- [ ] 数据清洗：处理退市股票、缺失值、对齐 A 股回测期（2023-06 ~ 2026-05）
+- [ ] 保存到 `data/raw/sp500_daily.parquet`
 
-```python
-# %% [markdown]
-# # 02 — 因子探索
-# 
-# 目标：深入探索动量因子的分布特征...
+### 模块 B：美股动量因子
 
-# %%
-import sys
-from pathlib import Path
-import numpy as np
-import pandas as pd
+**最大化复用**：`src/factors/momentum.py` 的核心逻辑不改，只换数据输入。
 
-# 每个 # %% 就是一个 cell
-# %%
-df = pd.read_parquet("data/interim/momentum_factor.parquet")
-print(f"shape: {df.shape}")
-print(f"dtypes:\n{df.dtypes}")
-print(f"head(3):\n{df.head(3)}")
-```
+- [ ] 创建 `src/factors/us_momentum.py` — import 现有 momentum 模块的计算函数，传入美股数据
+- [ ] 生成 `data/interim/us_momentum_factor.parquet`
+- [ ] 输出：Rank IC 均值、IR、Win Rate、分层回测多空收益
 
-VS Code 打开这种 `.py` 文件时，会自动识别 `# %%` 标记，呈现为可交互的 notebook 界面。
+### 模块 C：美股价值因子
 
-### B：迁移现有 5 个 notebook
+- [ ] 获取 S&P 500 成分股的 Book Value / BPS 数据（yfinance 有 `bookValue` 字段）
+- [ ] 创建 `src/factors/us_value.py` — 复用 value 模块的计算逻辑
+- [ ] 生成 `data/interim/us_value_factor.parquet`
+- [ ] 输出：Rank IC 均值、IR、Win Rate、分层回测多空收益
 
-- [x] 用 `jupytext` 将现有 5 个 `.ipynb` 转换为 `.py` percent 格式
-  ```bash
-  pip install jupytext
-  jupytext --to py:percent notebooks/01_data_overview.ipynb
-  ```
-- [x] 修复转换后的 `.py` 文件中残留的 `\n` 和 `\d` 等转义字符问题
-- [x] 验证每个 `.py` 文件在 VS Code 中能正常以 notebook 模式打开
-- [x] 删除旧的 `.ipynb` 文件（或保留作为备份）
+### 模块 D：跨市场对比
 
-### C：更新规范
+- [ ] 创建 `src/evaluation/cross_market_comparison.py`
+- [ ] 产出 4 张对比图：
+  1. 动量 IC 时间序列：A 股 vs 美股（同一图，两条线）→ `outputs/cross_market_momentum_ic.png`
+  2. 价值 IC 时间序列：A 股 vs 美股 → `outputs/cross_market_value_ic.png`
+  3. 四因子汇总柱状图：A股动量/价值 + 美股动量/价值 的 IC 均值 → `outputs/cross_market_summary.png`
+  4. 动量因子累计多空收益：A 股 vs 美股 → `outputs/cross_market_momentum_pnl.png`
+- [ ] 输出 `outputs/cross_market_comparison.csv`（汇总对比表）
 
-- [x] 更新 `ai/_common/STYLE.md`：notebook 部分从「生成 .ipynb」改为「生成 .py percent 格式（# %% 标记）」
-- [x] 更新 `ai/_common/RULES.md`：CC 的 Jupyter 规约改为 `.py`-first 方式
-- [x] 如果 `jupytext` 有用且想长期使用，把它加入根目录 `requirements.txt`
+### 模块 E：结论
 
-### D：安装 jupytext（可选但推荐）
-
-- [x] `pip install jupytext`（加入 requirements.txt）
-- [x] 后续所有 notebook 直接用 `.py` percent 格式写，不再手写 `.ipynb`
+- [ ] 更新 `momentum-backtest/README.md`，在「核心发现」部分加入跨市场对比结论
+- [ ] 创建 `momentum-backtest/RESEARCH.md`，汇总 A 股 + 美股全部研究发现，回答核心问题：「动量理论过时了还是 A 股特殊？」
 
 ---
 
 ## 约束条件
 
-1. `.py` percent 文件中，`# %%` 必须在行首（前面不能有缩进或空格）
-2. Markdown cell 标记为 `# %% [markdown]`
-3. 代码 cell 标记为 `# %%`
-4. 每个 `# %%` 之间可以有空行，但 `# %%` 必须独占一行
-5. CC 完全自主
+1. **复用优先**：回测引擎、IC 分析、因子计算的核心逻辑不重写。美股模块 import 已有函数，只换数据输入。
+2. **同口径对比**：回测期、分组方式、因子定义、绩效指标必须与 A 股完全一致
+3. **yfinance API 备选**：如果 yfinance 限流，备选 yahooquery 或 Alpha Vantage
+4. **CC 完全自主**
+5. **模块化 commit**
 
 ---
 
 ## 参考资料
 
-- jupytext 文档：https://jupytext.readthedocs.io/
-- VS Code Python Interactive Window：https://code.visualstudio.com/docs/python/jupyter-support-py
-- 知识星球：`知识星球/工具与数据/数据处理最佳实践.md` — notebook 使用习惯
+- yfinance 文档：https://pypi.org/project/yfinance/
+- 现有代码：`momentum-backtest/src/factors/momentum.py`（可直接 import）
+- 现有代码：`momentum-backtest/src/backtest/backtest_engine.py`（可直接复用）
+- 知识星球：`知识星球/因子研究/因子投资基础概念.md`
 
 ---
 
-*Cowork 起草于 2026-05-07 | CC 执行完成于 2026-05-07*
+*Cowork 起草于 2026-05-07 | 状态: 待用户审核*
