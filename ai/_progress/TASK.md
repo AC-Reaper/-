@@ -4,7 +4,7 @@
 
 ---
 
-## 任务状态：done ✅
+## 任务状态：pending
 
 `pending` → `in_progress` (CC 开始) → `done` (CC 完成) | `blocked`
 
@@ -12,115 +12,60 @@
 
 ## 任务标题
 
-momentum-backtest 第三步：添加价值因子，做多因子对比
+扩充 skills 体系 — 安装 10 类社区 skill
 
 ---
 
 ## 背景
 
-动量因子在 A 股被确认为反转效应。但一个因子不 work 不代表量化方法不 work——现在引入价值因子（BM Ratio，账面市值比），这是 Fama-French 三因子模型中最经典的因子之一。
-
-两个目的：
-1. 对比动量 vs 价值在 A 股的表现（哪个因子有效？）
-2. 观测两个因子之间的相关性（它们是独立的信号还是说同样的东西？）
+当前 `skills/` 只有 3 个量化专用 skill（financial-analyst, statistical-analyst, data-quality-auditor）。现在补上 10 类通用 skill，覆盖浏览器操作、文档、测试、git、调研等日常高频场景。
 
 ---
 
 ## 具体要求
 
-### 模块 A：基本面数据获取（`src/data/fetch_fundamentals.py`）🆕
+对下面 10 类 skill，逐一查找来源、安装、验证可用。安装方式可能是 `npx skills add` 或直接 clone 到 `skills/` 文件夹。安装完成后更新 `skills/README.md`。
 
-价值因子需要财报数据（每股净资产），这是不同于日线价格的新型数据源。
+### 清单
 
-- [x] 用 akShare 获取沪深 300 成分股的每股净资产（BPS）数据
-- [x] API 备选：`ak.stock_financial_abstract`（已验证可用）
-- [x] 按季度对齐数据（2个月财报发布滞后）
-- [x] 保存到 `data/interim/bps_quarterly.parquet`
-- [x] **三步验证法**：先拉 3-5 只股票看字段结构，确认数据格式后再全量拉取
+| # | 类别 | 推荐来源 | 说明 |
+|---|------|----------|------|
+| 1 | **agent-browser** | `vercel-labs/agent-browser` | 网页操作（导航/点击/填表/截图） |
+| 2 | **find-skills** | `vercel-labs/skills@find-skills` | 搜索现有 skills，避免重复造轮子 |
+| 3 | **summarize** | `anthropics/skills@summarize` 或 alirezarezvani 仓库中 | 长文档/会议纪要快速提炼 |
+| 4 | **skill-creator** | `anthropics/skills@skill-creator` | 把高频工作流沉淀为可复用 skill |
+| 5 | **tmux** | `steipete/clawdis@tmux` 或类似 | 持久终端会话（长任务防断） |
+| 6 | **testing / playwright** | `anthropics/skills@webapp-testing` 或 `lackeyjb/playwright-skill` | 浏览器自动化测试 |
+| 7 | **docs / readme / api-docs** | alirezarezvani 仓库 `docs-writer` 类，或 `superclaude` | 自动生成/整理项目文档 |
+| 8 | **refactor / review** | alirezarezvani 仓库 `code-reviewer` 类，或 `superclaude review` | 代码重构、评审、最佳实践 |
+| 9 | **git / changelog / release** | `superclaude commit/changelog` 或 awesome-claude-code 的 `/release` 命令 | PR/提交说明/版本日志自动处理 |
+| 10 | **research / web-search** | alirezarezvani 仓库 `web-researcher` 类 | 调研助手（搜索/提取/整理） |
 
-### 模块 B：价值因子计算（`src/factors/value.py`）
-
-- [x] 计算 BM 因子：每股净资产 / 股价
-- [x] 每月月末用最新的可得财报数据（滞后2个月）
-- [x] 截面去极值、标准化（复用 momentum 模块的模式）
-- [x] 保存到 `data/interim/value_factor.parquet`
-
-### 模块 C：价值因子回测
-
-- [x] 分层回测（5 组）→ 输出 `outputs/value_stratified_returns.png`
-- [x] Rank IC 序列分析 → 输出 `outputs/value_ic_series.csv`
-- [x] IC 衰减（T+1/T+2/T+3）→ CSV 输出
-- [x] 绩效指标汇总（年化收益、Sharpe、IC 均值、IR、换手率）
-
-### 模块 D：多因子对比（`src/evaluation/factor_comparison.py`）
-
-- [x] 并排对比图：动量 vs 价值 IC 序列 → `outputs/factor_ic_comparison.png`
-- [x] 因子相关性：截面 Spearman 相关系数 → 时间序列图
-- [x] 对比表：IC 均值、IR、Win Rate 等指标汇总
-
-### 模块 E：Jupyter 补充
-
-- [x] `notebooks/05_value_factor.ipynb` — 价值因子探索
+- [ ] 对每类 skill，先确认来源仓库存在且活跃
+- [ ] 安装到 `skills/` 目录下（仿照已有的 3 个 skill 的组织方式）
+- [ ] 每个 skill 装完后运行 `--help` 验证可执行
+- [ ] 更新 `skills/README.md`：在「已安装 Skills」部分追加新条目
 
 ---
 
 ## 约束条件
 
-1. **复用优先**：回测引擎、IC 分析、绩效评估代码已经存在，不要重写。新模块 import 已有代码即可。
-2. **财务数据对齐**：这是价值因子的核心难点——财报有滞后，需要用"最新可得"数据而非"当期"数据。每月月末用该日期之前最新发布的财报数据，模拟真实可交易场景。
-3. **CC 完全自主**：无需逐项批准。遇到 API 问题时先尝试备选方案（akShare 多接口 / PB 反推 / 换数据源）。
-4. **模块化 commit**：每个模块完成后单独提交。
-5. **notebook 规约**：cell 级输出 shape/dtypes/head。
+1. **复用优先**：alirezarezvani/claude-skills 已有 235+ skill，优先从中挑选，缺少的再从其他源补
+2. **不重复**：`find-skills` 装好后用它搜索一下，确认没有更合适的版本
+3. **验证可运行**：每个 skill 的 scripts 目录下至少一个脚本能跑通 `--help`
+4. **量化相关性优先**：如果某个 skill 有多个可用来源，选对量化工作流最有用的那个
+5. **CC 完全自主**：判断哪些能用、哪些需要调整，无需逐项批准
+6. **模块化 commit**：每装好 2-3 个 skill 提交一次
 
 ---
 
 ## 参考资料
 
-- 知识星球：`知识星球/因子研究/因子投资基础概念.md` — 价值因子定义
-- Fama, E. F., & French, K. R. (1992). The Cross-Section of Expected Stock Returns. *Journal of Finance*.
-- 现有代码：`momentum-backtest/src/backtest/backtest_engine.py`（可直接复用）
-- 现有代码：`momentum-backtest/src/evaluation/ic_analysis.py`（可 import 复用）
+- 已安装 skills 列表：`skills/README.md`
+- alirezarezvani/claude-skills：https://github.com/alirezarezvani/claude-skills（235+ skills）
+- awesome-skills 目录：https://awesome-skills.com
+- skills.sh 市场：https://skills.sh
 
 ---
 
-## 执行结果 (CC, 2026-05-07)
-
-### 模块 A：财务数据
-- 280只股票BPS数据，125个季度（1989~2026）
-- `ak.stock_financial_abstract` 接口稳定可用，最近季度覆盖99%+
-- `每股净资产` 字段直接提供 BPS
-
-### 模块 B：价值因子
-- 10308个因子值，月均202只股票
-- 财报滞后2月对齐：Q1在5月底可用，Q2在8月底，Q3在11月底，Q4在次年2月底
-- bm_raw 均值 0.64，右偏分布（少数极高BM股票）
-
-### 模块 C：价值因子回测
-- Rank IC: +0.034（正向显著，vs 动量 -0.019）
-- IC IR: 0.128, Win rate: 58.33%
-- 换手率: 12.37%（极低，因基本面变化慢）
-- 分层回测非单调：Q4最高，Q5(deep value)可能是价值陷阱
-
-### 模块 D：多因子对比
-| 指标 | 动量 | 价值 |
-|------|------|------|
-| IC 均值 | **-0.019** | **+0.034** |
-| IR | -0.098 | +0.128 |
-| IC>0 胜率 | 40.0% | 58.3% |
-
-- 因子相关性：月均 -0.12（弱负相关，互补信号）
-- **结论：价值因子在A股显著优于动量因子**
-
-### 模块 E：Jupyter
-- `05_value_factor.ipynb` 创建完成
-
-### Git (本次: 6 commits)
-1. `b6c9a83` — feat: Fundamental data fetching (BPS)
-2. `e942cdb` — fix: Update .gitignore negate pattern
-3. `0e93d32` — feat: Value factor calculation (BM)
-4. `246e60c` — feat: Value factor backtest
-5. `7fc093b` — feat: Momentum vs value comparison
-6. `d4f6971` — feat: Value factor notebook
-
----
-*Cowork 起草于 2026-05-07 | CC 执行完成于 2026-05-07*
+*Cowork 起草于 2026-05-07 | 状态: 待用户审核*
