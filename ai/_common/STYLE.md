@@ -53,7 +53,7 @@ Created: 2026-05-06
 project-name/
 ├── README.md          # 项目概述、使用方法、关键概念
 ├── data/              # 原始数据 & 中间数据（git ignore）
-├── notebooks/         # Jupyter notebooks（探索性分析）
+├── notebooks/         # Jupyter notebooks — .py percent 格式（# %% 标记）
 ├── src/               # 核心代码
 │   ├── __init__.py
 │   ├── data/          # 数据获取 & 清洗
@@ -64,6 +64,41 @@ project-name/
 ├── config/            # 配置文件
 └── outputs/           # 回测结果、图表
 ```
+
+---
+
+## Notebook 规范
+
+### 格式：`.py` percent script（非 `.ipynb` JSON）
+
+CLI 直接手写 `.ipynb` JSON 容易产生编码问题（转义字符、换行逃逸等）。本项目统一使用 `.py` percent 格式：
+
+- 文件扩展名：`.py`（在 notebooks/ 目录下）
+- 代码 cell：以 `# %%` 标记（独占一行）
+- Markdown cell：以 `# %% [markdown]` 标记，内容用 `# ` 前缀
+- VS Code 原生支持：打开后自动识别为 notebook 界面
+
+示例：
+
+```python
+# %% [markdown]
+# # 标题
+# 
+# 这是 markdown 内容。
+
+# %%
+import pandas as pd
+
+df = pd.read_parquet("data/interim/factor.parquet")
+print(f"shape: {df.shape}")
+print(f"head(3):\n{df.head(3)}")
+```
+
+### 约束
+
+- `# %%` 必须在行首（不能有缩进）
+- 每个 cell 输出 shape/dtypes/head 信息
+- 用 jupytext 在两种格式间转换：`jupytext --to ipynb notebook.py`
 
 ---
 

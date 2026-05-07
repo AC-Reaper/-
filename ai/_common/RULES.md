@@ -68,7 +68,8 @@ Claude Code CLI (CC)   — 工程师、执行者（有完整网络访问）
 
 **Jupyter 友好**：用户习惯在 VS Code Jupyter Notebook 中进行交互式探索。CC 应：
 - 将核心逻辑写成 `src/` 中模块化的 `.py` 脚本
-- 同时在 `notebooks/` 中创建 `.ipynb` 文件，将相同的逻辑以 cell-by-cell 方式呈现
+- 同时在 `notebooks/` 中创建 `.py` percent 格式文件（`# %%` 标记 cell），VS Code 原生支持
+- **不再手写 `.ipynb` JSON**——格式易出错（转义字符、换行逃逸）。如需 `.ipynb`，用 `jupytext --to ipynb` 从 `.py` 转换
 - Notebook 中每步都打印数据 shape、字段、样本值，方便用户检查
 
 ### 所有 AI 的通用规则
