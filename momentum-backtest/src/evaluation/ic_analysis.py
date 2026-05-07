@@ -128,8 +128,8 @@ def plot_ic_series(ic_rank: pd.Series, ic_pearson: pd.Series):
     for ax, (ic, title, color) in zip(
         axes,
         [
-            (ic_rank, "Rank IC (Spearman)", "#2c7bb6"),
-            (ic_pearson, "Pearson IC", "#d7191c"),
+            (ic_rank, "Rank IC (Spearman)", "#0072B2"),
+            (ic_pearson, "Pearson IC", "#D55E00"),
         ],
         strict=False,
     ):

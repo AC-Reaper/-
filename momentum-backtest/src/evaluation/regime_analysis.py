@@ -119,7 +119,8 @@ def plot_regime_curves(
     ax0.set_title("HS300 Equal-Weight Proxy (Cumulative Return)", fontsize=12)
 
     # Color background by regime
-    colors = {"up": "#1a9641", "down": "#d7191c", "ranging": "#fdae61"}
+    # Wong colorblind-friendly: green=up, orange-red=down, blue=ranging
+    colors = {"up": "#009E73", "down": "#D55E00", "ranging": "#0072B2"}
     prev_regime = None
     start = regime.index[0]
     for date, r in regime.items():
@@ -142,9 +143,9 @@ def plot_regime_curves(
     # --- Middle: LS cumulative return by regime ---
     ax1 = fig.add_subplot(gs[1])
     for name, color, label in [
-        ("up", "#1a9641", "Bull"),
-        ("down", "#d7191c", "Bear"),
-        ("ranging", "#fdae61", "Ranging"),
+        ("up", "#009E73", "Bull"),
+        ("down", "#D55E00", "Bear"),
+        ("ranging", "#0072B2", "Ranging"),
     ]:
         mask = regime == name
         r_sub = ls_returns.reindex(regime.index)[mask].dropna()

@@ -110,9 +110,9 @@ def plot_comparison(
     ax0 = fig.add_subplot(gs[0])
     # Align dates for comparison
     common_dates = mom_ic.index.intersection(val_ic.index)
-    ax0.plot(common_dates, mom_ic[common_dates].values, color="#d7191c",
+    ax0.plot(common_dates, mom_ic[common_dates].values, color="#0072B2",
              linewidth=1.5, marker="o", markersize=4, label=f"Momentum (mean={mom_ic.mean():.4f})")
-    ax0.plot(common_dates, val_ic[common_dates].values, color="#1a9641",
+    ax0.plot(common_dates, val_ic[common_dates].values, color="#D55E00",
              linewidth=1.5, marker="s", markersize=4, label=f"Value (mean={val_ic.mean():.4f})")
     ax0.axhline(y=0, color="gray", linestyle="--", linewidth=0.8)
     ax0.set_title("Rank IC Comparison: Momentum vs Value", fontsize=13)
@@ -123,9 +123,9 @@ def plot_comparison(
     # --- Middle: Cumulative mean IC ---
     ax1 = fig.add_subplot(gs[1])
     ax1.plot(common_dates, mom_ic[common_dates].expanding().mean().values,
-             color="#d7191c", linewidth=2, label=f"Momentum")
+             color="#0072B2", linewidth=2, label=f"Momentum")
     ax1.plot(common_dates, val_ic[common_dates].expanding().mean().values,
-             color="#1a9641", linewidth=2, label=f"Value")
+             color="#D55E00", linewidth=2, label=f"Value")
     ax1.axhline(y=0, color="gray", linestyle="--", linewidth=0.8)
     ax1.set_title("Cumulative Mean IC", fontsize=13)
     ax1.set_ylabel("Cumulative Mean IC")
@@ -134,9 +134,9 @@ def plot_comparison(
 
     # --- Bottom: Factor correlation ---
     ax2 = fig.add_subplot(gs[2])
-    ax2.bar(factor_corr.index, factor_corr.values, color="#2c7bb6", alpha=0.6, width=20)
+    ax2.bar(factor_corr.index, factor_corr.values, color="#0072B2", alpha=0.6, width=20)
     ax2.axhline(y=0, color="gray", linestyle="--", linewidth=0.8)
-    ax2.axhline(y=factor_corr.mean(), color="#2c7bb6", linestyle="--", linewidth=1.5,
+    ax2.axhline(y=factor_corr.mean(), color="#0072B2", linestyle="--", linewidth=1.5,
                 label=f"Mean={factor_corr.mean():.4f}")
     ax2.set_title("Cross-Sectional Factor Correlation (Momentum vs Value)", fontsize=13)
     ax2.set_ylabel("Spearman Rho")

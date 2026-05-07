@@ -91,9 +91,9 @@ def plot_results(
     axes[0].grid(True, alpha=0.3, axis="y")
 
     # Right: IC series
-    axes[1].bar(ic_rank.index, ic_rank.values, color="#1a9641", alpha=0.6, width=20)
+    axes[1].bar(ic_rank.index, ic_rank.values, color="#0072B2", alpha=0.6, width=20)
     cum_mean = ic_rank.expanding().mean()
-    axes[1].plot(ic_rank.index, cum_mean.values, color="#1a9641", linewidth=2,
+    axes[1].plot(ic_rank.index, cum_mean.values, color="#0072B2", linewidth=2,
                  label=f"Cum.Mean={ic_rank.mean():.4f}")
     axes[1].axhline(y=0, color="gray", linestyle="--", linewidth=0.8)
     axes[1].set_title(f"Value Factor: Rank IC (mean={ic_rank.mean():.4f})", fontsize=13)

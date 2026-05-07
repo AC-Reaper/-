@@ -149,7 +149,7 @@ def main():
     # Left: IC mean bar chart
     periods = list(results.keys())
     ic_means = [results[p]["ic_mean"] for p in periods]
-    colors_bar = ["#d7191c" if v < 0 else "#1a9641" for v in ic_means]
+    colors_bar = ["#D55E00" if v < 0 else "#009E73" for v in ic_means]
 
     ax0 = axes[0]
     bars = ax0.bar(
@@ -170,7 +170,7 @@ def main():
 
     # Right: IC series overlay
     ax1 = axes[1]
-    colors = ["#2c7bb6", "#fdae61", "#d7191c", "#1a9641"]
+    colors = ["#0072B2", "#E69F00", "#009E73", "#56B4E9"]  # Wong palette
     for months, color in zip(FORMATION_PERIODS, colors):
         ic = ic_series[months]
         cum_mean = ic.expanding().mean()
