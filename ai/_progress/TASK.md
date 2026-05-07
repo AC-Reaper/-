@@ -4,7 +4,7 @@
 
 ---
 
-## 任务状态：pending
+## 任务状态：done ✅
 
 `pending` → `in_progress` (CC 开始) → `done` (CC 完成) | `blocked`
 
@@ -30,41 +30,41 @@ A 股回测显示动量因子呈反转效应（Rank IC -0.019），价值因子�
 
 在 `momentum-backtest/` 下新增美股数据模块，**复用**而非重写。
 
-- [ ] 创建 `src/data/fetch_us_data.py`
-- [ ] 用 `yfinance` 获取 S&P 500 成分股列表和过去 3 年日线数据
+- [x] 创建 `src/data/fetch_us_data.py`
+- [x] 用 `yfinance` 获取 S&P 500 成分股列表和过去 3 年日线数据
   - S&P 500 成分：`yfinance` 的 `^GSPC` 或 Wikipedia S&P 500 列表
-- [ ] 数据清洗：处理退市股票、缺失值、对齐 A 股回测期（2023-06 ~ 2026-05）
-- [ ] 保存到 `data/raw/sp500_daily.parquet`
+- [x] 数据清洗：处理退市股票、缺失值、对齐 A 股回测期（2023-06 ~ 2026-05）
+- [x] 保存到 `data/raw/sp500_daily.parquet`
 
 ### 模块 B：美股动量因子
 
 **最大化复用**：`src/factors/momentum.py` 的核心逻辑不改，只换数据输入。
 
-- [ ] 创建 `src/factors/us_momentum.py` — import 现有 momentum 模块的计算函数，传入美股数据
-- [ ] 生成 `data/interim/us_momentum_factor.parquet`
-- [ ] 输出：Rank IC 均值、IR、Win Rate、分层回测多空收益
+- [x] 创建 `src/factors/us_momentum.py` — import 现有 momentum 模块的计算函数，传入美股数据
+- [x] 生成 `data/interim/us_momentum_factor.parquet`
+- [x] 输出：Rank IC 均值、IR、Win Rate、分层回测多空收益
 
 ### 模块 C：美股价值因子
 
-- [ ] 获取 S&P 500 成分股的 Book Value / BPS 数据（yfinance 有 `bookValue` 字段）
-- [ ] 创建 `src/factors/us_value.py` — 复用 value 模块的计算逻辑
-- [ ] 生成 `data/interim/us_value_factor.parquet`
-- [ ] 输出：Rank IC 均值、IR、Win Rate、分层回测多空收益
+- [x] 获取 S&P 500 成分股的 Book Value / BPS 数据（yfinance 有 `bookValue` 字段）
+- [x] 创建 `src/factors/us_value.py` — 复用 value 模块的计算逻辑
+- [x] 生成 `data/interim/us_value_factor.parquet`
+- [x] 输出：Rank IC 均值、IR、Win Rate、分层回测多空收益
 
 ### 模块 D：跨市场对比
 
-- [ ] 创建 `src/evaluation/cross_market_comparison.py`
-- [ ] 产出 4 张对比图：
+- [x] 创建 `src/evaluation/cross_market_comparison.py`
+- [x] 产出 4 张对比图：
   1. 动量 IC 时间序列：A 股 vs 美股（同一图，两条线）→ `outputs/cross_market_momentum_ic.png`
   2. 价值 IC 时间序列：A 股 vs 美股 → `outputs/cross_market_value_ic.png`
   3. 四因子汇总柱状图：A股动量/价值 + 美股动量/价值 的 IC 均值 → `outputs/cross_market_summary.png`
   4. 动量因子累计多空收益：A 股 vs 美股 → `outputs/cross_market_momentum_pnl.png`
-- [ ] 输出 `outputs/cross_market_comparison.csv`（汇总对比表）
+- [x] 输出 `outputs/cross_market_comparison.csv`（汇总对比表）
 
 ### 模块 E：结论
 
-- [ ] 更新 `momentum-backtest/README.md`，在「核心发现」部分加入跨市场对比结论
-- [ ] 创建 `momentum-backtest/RESEARCH.md`，汇总 A 股 + 美股全部研究发现，回答核心问题：「动量理论过时了还是 A 股特殊？」
+- [x] 更新 `momentum-backtest/README.md`，在「核心发现」部分加入跨市场对比结论
+- [x] 创建 `momentum-backtest/RESEARCH.md`，汇总 A 股 + 美股全部研究发现，回答核心问题：「动量理论过时了还是 A 股特殊？」
 
 ---
 
@@ -87,4 +87,19 @@ A 股回测显示动量因子呈反转效应（Rank IC -0.019），价值因子�
 
 ---
 
-*Cowork 起草于 2026-05-07 | 状态: 待用户审核*
+## 执行结果 (CC, 2026-05-07)
+
+| 因子 | A 股 IC | 美股 IC | 结论 |
+|------|---------|---------|------|
+| 动量 | -0.019 | **+0.035** | 动量在美国有效，A股反转是市场结构差异 |
+| 价值 | +0.034 | **-0.078** | 价值在A股有效，美股成长股跑赢 |
+
+**核心答案：动量理论没有过时。** 美股动量IC=+0.035, IR=+0.216, Win=66.7%, LS Sharpe=1.35。
+
+### Git (3 commits)
+1. `d04e82b` — feat: US data fetching (503 S&P 500 tickers)
+2. `a95d6c5` — feat: US pipeline + cross-market comparison
+3. `5133b51` — feat: RESEARCH.md + README update
+
+---
+*Cowork 起草于 2026-05-07 | CC 执行完成于 2026-05-07*
